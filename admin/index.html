@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Portal Bukti Otentik PKKM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { emerald: { 850: '#054c37', 950: '#022c22' } }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .tab-active {
+            background-color: #047857;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(4, 120, 87, 0.25);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Admin -->
+    <header class="bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 text-white shadow-lg relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-shield text-xl md:text-2xl text-amber-300"></i>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-semibold uppercase mb-1.5">
+                            <i class="fa-brands fa-github"></i>
+                            Admin • Langsung ke GitHub
+                        </div>
+                        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+                            Panel Admin PKKM
+                        </h1>
+                        <p class="mt-1 text-emerald-100/90 text-xs sm:text-sm">
+                            Edit tautan dokumen dan simpan langsung ke file <code class="bg-white/10 px-1.5 py-0.5 rounded">links.json</code> di repositori GitHub.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a href="../" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-eye text-emerald-200"></i>
+                        <span>Lihat Halaman Asesor</span>
+                    </a>
+                    <button onclick="openConfigModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition">
+                        <i class="fa-solid fa-gear"></i>
+                        <span id="configBtnLabel">Koneksi GitHub</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Status Koneksi GitHub -->
+    <div id="githubBanner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p id="githubStatusText">
+                <i class="fa-solid fa-circle-info mr-1.5"></i>
+                Hubungkan repositori & Token GitHub terlebih dahulu agar setiap perubahan langsung tersimpan ke GitHub.
+            </p>
+            <button onclick="openConfigModal()" class="text-xs font-bold underline hover:text-amber-700 self-start sm:self-auto">
+                Atur Koneksi
+            </button>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Statistik Cepat -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Indikator</p>
+                    <p class="text-2xl font-bold text-slate-900"><span id="statTotalIndicators">0</span></p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-link"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Terisi</p>
+                    <p class="text-2xl font-bold text-slate-900"><span id="statFilledLinks">0</span> <span class="text-sm font-normal text-slate-400">/ <span id="statEmptyLinks">0</span> kosong</span></p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-center">
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Progres</p>
+                    <span id="statProgressText" class="text-sm font-bold text-emerald-700">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="statProgressBar" class="h-full bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-center gap-2">
+                <button onclick="exportDataJSON()" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-file-arrow-down"></i> Download Backup JSON
+                </button>
+                <button onclick="refreshData()" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
+                    <i class="fa-solid fa-arrows-rotate"></i> Sinkronkan dari GitHub
+                </button>
+            </div>
+        </section>
+
+        <!-- Filter & Pencarian -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        oninput="renderData()"
+                        placeholder="Cari kode, indikator, atau bukti otentik..."
+                        class="w-full pl-11 pr-10 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm outline-none transition"
+                    >
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <select id="statusFilter" onchange="renderData()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium text-slate-700 outline-none">
+                    <option value="all">Semua Status</option>
+                    <option value="filled">Sudah Ada Link</option>
+                    <option value="empty">Belum Ada Link</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button data-cat="ALL" onclick="setCategory('ALL')" class="cat-tab tab-active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent transition">Semua</button>
+                <button data-cat="A" onclick="setCategory('A')" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80 transition">A (1.1–1.7)</button>
+                <button data-cat="B" onclick="setCategory('B')" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80 transition">B (2.1–2.10)</button>
+                <button data-cat="C" onclick="setCategory('C')" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80 transition">C (3.1–3.5)</button>
+                <button data-cat="D" onclick="setCategory('D')" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80 transition">D (4.1–4.3)</button>
+                <button data-cat="E" onclick="setCategory('E')" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200/80 transition">E (5.1–5.4)</button>
+            </div>
+        </section>
+
+        <div class="text-sm text-slate-600 px-1" id="resultCountText">Menampilkan seluruh indikator...</div>
+
+        <!-- Tabel Data -->
+        <section id="dataContainer"></section>
+    </main>
+
+    <!-- Modal Koneksi GitHub -->
+    <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-brands fa-github text-amber-400 text-xl"></i>
+                    <h3 class="font-bold text-base">Konfigurasi Database GitHub</h3>
+                </div>
+                <button onclick="closeConfigModal()" class="text-slate-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveGitHubConfig(event)" class="p-6 space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Owner / Username</label>
+                        <input type="text" id="cfgOwner" required placeholder="misal: madrasah-ku" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Nama Repo</label>
+                        <input type="text" id="cfgRepo" required placeholder="misal: portal-pkkm" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Branch</label>
+                        <input type="text" id="cfgBranch" required value="main" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Path File JSON</label>
+                        <input type="text" id="cfgPath" required value="links.json" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">GitHub Personal Access Token (PAT)</label>
+                    <input type="password" id="cfgToken" required placeholder="github_pat_... atau ghp_..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none">
+                    <p class="text-xs text-slate-500 mt-1.5">
+                        Gunakan <strong>Fine-grained PAT</strong> khusus 1 repo ini dengan izin <em>Contents: Read and write</em>. Token hanya disimpan sementara di tab browser ini (<code class="bg-slate-100 px-1 rounded">sessionStorage</code>), tidak pernah disimpan di kode publik.
+                    </p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="clearGitHubConfig()" class="px-4 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-medium">Putuskan</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan & Hubungkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Link -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <div class="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Edit & Commit Link ke GitHub</h3>
+                    <p id="modalSubtitle" class="text-xs text-emerald-200"></p>
+                </div>
+                <button onclick="closeEditModal()" class="text-emerald-200 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveLinkToGitHub(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editItemId">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Indikator Kerja</label>
+                    <p id="modalIndicatorText" class="text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+                </div>
+                <div>
+                    <label for="editUrlInput" class="block text-sm font-semibold text-slate-700 mb-1.5">URL Dokumen / Google Drive</label>
+                    <input type="url" id="editUrlInput" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm outline-none">
+                    <p class="text-xs text-slate-500 mt-1">Kosongkan lalu simpan jika ingin menghapus link.</p>
+                </div>
+                <div>
+                    <label for="editNoteInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Label Tombol <span class="text-slate-400 font-normal">(opsional)</span></label>
+                    <input type="text" id="editNoteInput" placeholder="Contoh: Folder SK & Notulen 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 text-sm outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Batal</button>
+                    <button type="submit" id="saveSubmitBtn" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold inline-flex items-center gap-2">
+                        <i class="fa-brands fa-github"></i>
+                        <span>Simpan ke GitHub</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400"></i>
+        <span id="toastMessage">Berhasil!</span>
+    </div>
+
+    <script src="../pkkm-data.js"></script>
+    <script>
+        const CONFIG_SESSION_KEY = "pkkm_gh_config_session";
+        let ghConfig = null;
+        let currentSha = null;
+        let remoteLinksMap = {};
+        let pkkmData = [];
+        let activeCategory = "ALL";
+
+        const CAT_BADGE_STYLES = {
+            "A": "bg-emerald-100 text-emerald-800 border-emerald-200",
+            "B": "bg-blue-100 text-blue-800 border-blue-200",
+            "C": "bg-amber-100 text-amber-800 border-amber-200",
+            "D": "bg-purple-100 text-purple-800 border-purple-200",
+            "E": "bg-rose-100 text-rose-800 border-rose-200"
+        };
+
+        // Deteksi otomatis owner & repo jika sudah di-deploy di GitHub Pages (username.github.io/repo)
+        function autoDetectRepo() {
+            const host = window.location.hostname;
+            const pathParts = window.location.pathname.split("/").filter(Boolean);
+            let owner = "";
+            let repo = "";
+            if (host.endsWith(".github.io")) {
+                owner = host.replace(".github.io", "");
+                if (pathParts.length > 0 && pathParts[0] !== "admin") {
+                    repo = pathParts[0];
+                }
+            }
+            return { owner, repo };
+        }
+
+        function loadConfig() {
+            try {
+                const raw = sessionStorage.getItem(CONFIG_SESSION_KEY);
+                if (raw) ghConfig = JSON.parse(raw);
+            } catch (e) {}
+            updateConfigBanner();
+        }
+
+        function updateConfigBanner() {
+            const banner = document.getElementById("githubBanner");
+            const text = document.getElementById("githubStatusText");
+            const btnLabel = document.getElementById("configBtnLabel");
+            if (ghConfig && ghConfig.owner && ghConfig.repo && ghConfig.token) {
+                banner.className = "bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs sm:text-sm px-4 py-2.5";
+                text.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i> Terhubung ke <strong>${escapeHtml(ghConfig.owner)}/${escapeHtml(ghConfig.repo)}</strong> (branch: <code>${escapeHtml(ghConfig.branch)}</code>, file: <code>${escapeHtml(ghConfig.path)}</code>).`;
+                btnLabel.textContent = "Terhubung";
+            } else {
+                banner.className = "bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2.5";
+                text.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i> Hubungkan repositori & Token GitHub terlebih dahulu agar perubahan langsung tersimpan ke GitHub.`;
+                btnLabel.textContent = "Koneksi GitHub";
+            }
+        }
+
+        function openConfigModal() {
+            const detected = autoDetectRepo();
+            document.getElementById("cfgOwner").value = ghConfig?.owner || detected.owner || "";
+            document.getElementById("cfgRepo").value = ghConfig?.repo || detected.repo || "";
+            document.getElementById("cfgBranch").value = ghConfig?.branch || "main";
+            document.getElementById("cfgPath").value = ghConfig?.path || "links.json";
+            document.getElementById("cfgToken").value = ghConfig?.token || "";
+
+            const modal = document.getElementById("configModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById("configModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function saveGitHubConfig(e) {
+            e.preventDefault();
+            ghConfig = {
+                owner: document.getElementById("cfgOwner").value.trim(),
+                repo: document.getElementById("cfgRepo").value.trim(),
+                branch: document.getElementById("cfgBranch").value.trim() || "main",
+                path: document.getElementById("cfgPath").value.trim() || "links.json",
+                token: document.getElementById("cfgToken").value.trim()
+            };
+            sessionStorage.setItem(CONFIG_SESSION_KEY, JSON.stringify(ghConfig));
+            updateConfigBanner();
+            closeConfigModal();
+            await refreshData();
+        }
+
+        function clearGitHubConfig() {
+            ghConfig = null;
+            currentSha = null;
+            sessionStorage.removeItem(CONFIG_SESSION_KEY);
+            updateConfigBanner();
+            closeConfigModal();
+            showToast("Koneksi GitHub diputuskan.");
+        }
+
+        function decodeBase64UTF8(b64) {
+            const binString = atob(b64.replace(/\s/g, ""));
+            const bytes = Uint8Array.from(binString, m => m.codePointAt(0));
+            return new TextDecoder().decode(bytes);
+        }
+
+        function encodeBase64UTF8(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binString = "";
+            bytes.forEach(b => binString += String.fromCharCode(b));
+            return btoa(binString);
+        }
+
+        async function fetchLinksFromGitHubAPI() {
+            const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`;
+            const res = await fetch(url, {
+                headers: {
+                    "Authorization": `Bearer ${ghConfig.token}`,
+                    "Accept": "application/vnd.github+json"
+                }
+            });
+            if (res.status === 404) {
+                currentSha = null;
+                remoteLinksMap = {};
+                return;
+            }
+            if (!res.ok) {
+                throw new Error(`GitHub API Error (${res.status})`);
+            }
+            const data = await res.json();
+            currentSha = data.sha;
+            const decoded = decodeBase64UTF8(data.content || "");
+            remoteLinksMap = decoded.trim() ? JSON.parse(decoded) : {};
+        }
+
+        async function fetchPublicLinksFallback() {
+            try {
+                const res = await fetch(`../links.json?v=${Date.now()}`, { cache: "no-store" });
+                if (res.ok) remoteLinksMap = await res.json();
+            } catch (e) {
+                remoteLinksMap = {};
+            }
+        }
+
+        async function refreshData() {
+            try {
+                if (ghConfig && ghConfig.token) {
+                    await fetchLinksFromGitHubAPI();
+                    showToast("Data berhasil disinkronkan dari GitHub API.");
+                } else {
+                    await fetchPublicLinksFallback();
+                }
+            } catch (err) {
+                showToast("Gagal terhubung ke GitHub API. Cek Token/Repo.", "error");
+                console.error(err);
+            }
+            hydratePkkmData();
+            updateStats();
+            renderData();
+        }
+
+        function hydratePkkmData() {
+            pkkmData = (window.DEFAULT_PKKM_DATA || []).map(item => {
+                const saved = remoteLinksMap[item.id];
+                return {
+                    ...item,
+                    link: saved?.link !== undefined ? saved.link : "",
+                    note: saved?.note !== undefined ? saved.note : ""
+                };
+            });
+        }
+
+        function updateStats() {
+            const total = pkkmData.length;
+            const filled = pkkmData.filter(item => item.link && item.link.trim() !== "").length;
+            const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+            document.getElementById("statTotalIndicators").textContent = total;
+            document.getElementById("statFilledLinks").textContent = filled;
+            document.getElementById("statEmptyLinks").textContent = total - filled;
+            document.getElementById("statProgressText").textContent = pct + "%";
+            document.getElementById("statProgressBar").style.width = pct + "%";
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll(".cat-tab").forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.classList.add("tab-active");
+                    btn.classList.remove("bg-slate-100", "text-slate-700", "border-slate-200/80");
+                } else {
+                    btn.classList.remove("tab-active");
+                    btn.classList.add("bg-slate-100", "text-slate-700", "border-slate-200/80");
+                }
+            });
+            renderData();
+        }
+
+        function clearSearch() {
+            document.getElementById("searchInput").value = "";
+            renderData();
+        }
+
+        function getFilteredData() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            const status = document.getElementById("statusFilter").value;
+            document.getElementById("clearSearchBtn").classList.toggle("hidden", !query);
+            return pkkmData.filter(item => {
+                if (activeCategory !== "ALL" && item.cat !== activeCategory) return false;
+                const hasLink = item.link && item.link.trim() !== "";
+                if (status === "filled" && !hasLink) return false;
+                if (status === "empty" && hasLink) return false;
+                if (query) {
+                    const haystack = [item.kode, item.no, item.tugas, item.indikator, item.dataKinerja, item.bukti.join(" "), item.note].join(" ").toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function renderData() {
+            const container = document.getElementById("dataContainer");
+            const filtered = getFilteredData();
+            document.getElementById("resultCountText").textContent = `Menampilkan ${filtered.length} dari ${pkkmData.length} indikator`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">Tidak ada indikator yang cocok.</div>`;
+                return;
+            }
+
+            const rowsHtml = filtered.map(item => {
+                const hasLink = item.link && item.link.trim() !== "";
+                const badgeClass = CAT_BADGE_STYLES[item.cat] || "bg-slate-100 text-slate-700";
+                const linkPreview = hasLink
+                    ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${escapeHtml(item.note || "Buka Dokumen")}</a>`
+                    : `<span class="text-xs text-slate-400">Belum ada link</span>`;
+
+                return `
+                    <tr class="hover:bg-emerald-50/30 transition border-b border-slate-100 align-top">
+                        <td class="p-4 w-32">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeClass}">${escapeHtml(item.cat)}</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">${escapeHtml(item.kode)}</span>
+                            <div class="text-[11px] text-slate-500 mt-1">No. ${escapeHtml(item.no)}</div>
+                        </td>
+                        <td class="p-4">
+                            <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.indikator)}</p>
+                            <p class="text-xs text-slate-500 mt-1">${escapeHtml(item.tugas)}</p>
+                        </td>
+                        <td class="p-4 w-56">${linkPreview}</td>
+                        <td class="p-4 w-32 text-right">
+                            <button onclick="openEditModal('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-4 font-semibold">Kode</th>
+                                    <th class="p-4 font-semibold">Indikator Kerja</th>
+                                    <th class="p-4 font-semibold">Status / Link</th>
+                                    <th class="p-4 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openEditModal(id) {
+            if (!ghConfig || !ghConfig.token) {
+                showToast("Hubungkan Token GitHub dulu di tombol Koneksi GitHub.", "error");
+                openConfigModal();
+                return;
+            }
+            const item = pkkmData.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById("editItemId").value = item.id;
+            document.getElementById("modalSubtitle").textContent = `Kode ${item.kode} • Indikator No. ${item.no}`;
+            document.getElementById("modalIndicatorText").textContent = item.indikator;
+            document.getElementById("editUrlInput").value = item.link || "";
+            document.getElementById("editNoteInput").value = item.note || "";
+            const modal = document.getElementById("editModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => document.getElementById("editUrlInput").focus(), 100);
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById("editModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function saveLinkToGitHub(e) {
+            e.preventDefault();
+            const id = document.getElementById("editItemId").value;
+            const url = document.getElementById("editUrlInput").value.trim();
+            const note = document.getElementById("editNoteInput").value.trim();
+            const btn = document.getElementById("saveSubmitBtn");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+            try {
+                // Ambil sha terbaru dulu untuk mencegah konflik
+                await fetchLinksFromGitHubAPI();
+
+                const updatedMap = { ...remoteLinksMap };
+                if (url || note) {
+                    updatedMap[id] = { link: url, note: note };
+                } else {
+                    delete updatedMap[id];
+                }
+
+                const jsonString = JSON.stringify(updatedMap, null, 2);
+                const payload = {
+                    message: `Update link PKKM indikator ${id}`,
+                    content: encodeBase64UTF8(jsonString),
+                    branch: ghConfig.branch
+                };
+                if (currentSha) payload.sha = currentSha;
+
+                const putUrl = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}`;
+                const res = await fetch(putUrl, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${ghConfig.token}`,
+                        "Accept": "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody.message || `HTTP ${res.status}`);
+                }
+
+                const result = await res.json();
+                currentSha = result.content.sha;
+                remoteLinksMap = updatedMap;
+                hydratePkkmData();
+                updateStats();
+                renderData();
+                closeEditModal();
+                showToast("Berhasil disimpan langsung ke GitHub!");
+            } catch (err) {
+                console.error(err);
+                showToast(`Gagal menyimpan ke GitHub: ${err.message}`, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-brands fa-github"></i> <span>Simpan ke GitHub</span>`;
+            }
+        }
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(remoteLinksMap, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "links.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        let toastTimer;
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast");
+            const icon = document.getElementById("toastIcon");
+            document.getElementById("toastMessage").textContent = msg;
+            icon.className = type === "error" ? "fa-solid fa-circle-exclamation text-rose-400" : "fa-solid fa-circle-check text-amber-400";
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3500);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeEditModal();
+                closeConfigModal();
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            loadConfig();
+            await refreshData();
+        });
+    </script>
+</body>
+</html>
